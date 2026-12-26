@@ -115,9 +115,9 @@
 <body>
   <div class="topbar">
     <div class="topbar-inner">
-      <strong>LocalFirst Indie Studio · 29 Free Zero-Backend Tools</strong>
+      <strong>LocalFirst Indie Studio · 30 Free Zero-Backend Tools</strong>
       <nav>
-        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 29 Tools</a>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 30 Tools</a>
         <a href="https://wei1212wei.github.io/ai-saas-pricing-calc/" class="active">📊 AI SaaS Margin</a>
         <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 LLM Cost</a>
         <a href="https://wei1212wei.github.io/creator-fee-calculator/">💳 MoR Fees</a>
@@ -129,7 +129,7 @@
   </div>
 
   <main class="wrap">
-    <div class="badge">100% Browser-Local · Zero Server Uploads · 2026–2027 LLM API Economics</div>
+    <div class="badge">100% Browser-Local · Zero Server Uploads · 2026–2027 LLM API Economics</div><a href="https://weiwave3.gumroad.com/l/zero-backend-kit/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">🚀 Zero-Backend Indie Kit ($6.75 w/ LAUNCH25) →</a>
     <h1>AI SaaS Pricing, LLM Gross Margin &amp; Power-User Cap Calculator</h1>
     <p class="sub">Stop guessing if your <code>$19/mo</code> AI plan loses money on heavy users. Model real <strong>Claude, GPT-4.1, Gemini 2.5 &amp; DeepSeek V3</strong> token COGS, prompt caching, and <strong>Stripe / Paddle / Polar / Gumroad</strong> fees — and compute exact fair-use caps, minimum pricing, break-even users, and max safe CAC.</p>
 
@@ -406,7 +406,7 @@
       const whaleEl = $('whaleCallout');
       if (res.powerUserUnderwater) {
         whaleEl.className = 'callout danger';
-        whaleEl.innerHTML = `<strong>⚠️ Negative-Margin Power Users Detected:</strong> Heavy users running <strong>${res.powerUserCalls.toLocaleString('en-US')} calls/mo</strong> cost <strong>${usd(res.powerTotalVarCost)}</strong> against your <strong>$${res.price}/mo</strong> plan (losing <strong>${usd(Math.abs(res.powerGrossProfitPerUser))}/mo</strong> each). Cap this tier at <strong>${res.safeCapAt30PctMargin.toLocaleString('en-US')} calls/mo</strong> or route routine prompts to a mini/Flash model.`;
+        whaleEl.innerHTML = `<strong>⚠️ Negative-Margin Power Users Detected:</strong> Heavy users running <strong>${res.powerUserCalls.toLocaleString('en-US')} calls/mo</strong> cost <strong>${usd(res.powerTotalVarCost)}</strong> against your <strong>$${res.price}/mo</strong> plan (losing <strong>${usd(Math.abs(res.powerGrossProfitPerUser))}/mo</strong> each). Cap this tier at <strong>${res.safeCapAt30PctMargin.toLocaleString('en-US')} calls/mo</strong> or auto-downgrade with our 0-dep Node middleware: <a href="https://github.com/wei1212wei/llm-rate-limit-guard" target="_blank" rel="noopener" style="color:#5eead4;font-weight:700;">llm-rate-limit-guard →</a>`;
       } else {
         whaleEl.className = 'callout';
         whaleEl.innerHTML = `<strong>✅ Power-User Safe:</strong> Even ${mult}× heavy users stay profitable at <strong>${usd(res.powerGrossProfitPerUser)}/mo</strong> (${res.powerGrossMarginPct.toFixed(1)}% gross margin).`;
@@ -443,8 +443,7 @@
       const m = LLM_MODELS.find((x) => x.id === $('modelSelect').value) || LLM_MODELS[0];
       const p = PAYMENT_PROCESSORS.find((x) => x.id === $('processorSelect').value) || PAYMENT_PROCESSORS[0];
       await navigator.clipboard.writeText(buildPricingMemo(lastReport, m.name, p.name));
-      $('toast').textContent = 'Copied Markdown pricing memo to clipboard!';
-      setTimeout(() => { $('toast').textContent = ''; }, 3000);
+      $('toast').innerHTML = '✓ Copied Markdown pricing memo! Building a zero-infra indie tool? <a href="https://weiwave3.gumroad.com/l/zero-backend-kit/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">Grab the 17-file Zero-Backend Kit ($6.75 w/ LAUNCH25) →</a>';
     });
 
     renderPresets();
