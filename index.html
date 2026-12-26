@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI SaaS Pricing, LLM Gross Margin &amp; Power-User Cap Calculator (2026–2027)</title>
+  <meta name="description" content="Calculate real AI SaaS gross margin after Claude, GPT-4.1, Gemini 2.5 or DeepSeek V3 API COGS, prompt caching, and Stripe/Paddle/Polar/Gumroad fees. Catch negative-margin power users, compute fair-use caps, break-even users, and max safe CAC locally in your browser." />
+  <link rel="canonical" href="https://wei1212wei.github.io/ai-saas-pricing-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AI SaaS Pricing, LLM Gross Margin &amp; Power-User Cap Calculator" />
+  <meta property="og:description" content="Simulate Claude, GPT-4.1, Gemini 2.5 &amp; DeepSeek V3 per-user COGS, prompt cache savings, MoR payment fees, power-user whale losses &amp; safe fair-use caps — 100% browser-local, MIT." />
+  <meta property="og:url" content="https://wei1212wei.github.io/ai-saas-pricing-calc/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "AI SaaS Pricing, LLM Gross Margin & Power-User Cap Calculator",
+        "url": "https://wei1212wei.github.io/ai-saas-pricing-calc/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "100% client-side AI SaaS unit economics calculator modeling LLM token API COGS, prompt caching, Stripe/Paddle/Polar/Gumroad fees, negative-margin power-user detection, fair-use caps, break-even users, and 3:1 LTV:CAC."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a healthy gross margin for an AI SaaS product?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most sustainable AI SaaS products target 70% to 80% gross margin after LLM API token costs and payment processor fees (Stripe, Paddle, Polar, or Gumroad). Heavy top-decile power users can easily turn flat-rate plans negative without prompt caching or fair-use request caps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I prevent power users from bankrupting my flat-rate AI subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Calculate your break-even monthly calls by dividing net revenue after payment fees by your per-request LLM cost, then set a generous fair-use cap below that ceiling, enable prompt caching, or route lighter tasks to mini/Flash models."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this AI SaaS calculator send my pricing or revenue numbers to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All calculations run 100% locally in your browser with zero backend calls, zero cookies, and zero tracking under the MIT license."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --card:#020617; --border:#1e293b;
+      --ink:#f8fafc; --muted:#94a3b8; --teal:#2dd4bf; --ok:#34d399;
+      --warn:#fbbf24; --danger:#f87171; --blue:#38bdf8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:radial-gradient(circle at top,#132c3d 0%,#0b1120 55%); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:10px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1200px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.4vw,34px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 18px; color:#cbd5e1; max-width:860px; font-size:15px; }
+    .presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-bottom:18px; }
+    .preset-btn { text-align:left; background:var(--panel); border:1px solid #26354d; border-radius:11px; padding:10px 12px; color:var(--ink); cursor:pointer; font-family:inherit; }
+    .preset-btn:hover, .preset-btn.active { border-color:var(--teal); background:#0c2330; }
+    .preset-btn strong { display:block; font-size:13.5px; color:#5eead4; margin-bottom:2px; }
+    .preset-btn span { font-size:12px; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
+    @media (max-width:920px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:15px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 12px; font-size:16px; color:#e2e8f0; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+    @media (max-width:540px) { .row2, .row3 { grid-template-columns:1fr; } }
+    .field { margin-bottom:11px; }
+    label { display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px; gap:6px; }
+    input[type="number"], select { width:100%; background:#020617; color:var(--ink); border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:14px; font-family:inherit; }
+    input[type="range"] { width:100%; accent-color:#14b8a6; cursor:pointer; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:540px) { .kpi-grid { grid-template-columns:1fr; } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px 14px; }
+    .kpi-label { font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .kpi-val { font-size:25px; font-weight:800; line-height:1.2; }
+    .kpi-sub { font-size:12px; color:#94a3b8; margin-top:4px; }
+    .val-ok { color:var(--ok); } .val-warn { color:var(--warn); } .val-danger { color:var(--danger); } .val-blue { color:var(--blue); }
+    .callout { border-left:4px solid var(--teal); background:var(--card); border-radius:10px; padding:12px 14px; margin-bottom:12px; font-size:13.5px; color:#e2e8f0; }
+    .callout.danger { border-left-color:var(--danger); }
+    .callout.warn { border-left-color:var(--warn); }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #1e293b; }
+    td.num { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { background:#1e293b; color:#f1f5f9; border:1px solid #334155; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-family:inherit; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#f59e0b; border-color:#fbbf24; color:#0f172a; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); border:1.5px solid #fbbf24; border-radius:15px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16.5px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:700px; }
+    footer { margin-top:28px; text-align:center; font-size:12.5px; color:var(--muted); }
+    footer a { color:#5eead4; text-decoration:none; margin:0 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 29 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 29 Tools</a>
+        <a href="https://wei1212wei.github.io/ai-saas-pricing-calc/" class="active">📊 AI SaaS Margin</a>
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 LLM Cost</a>
+        <a href="https://wei1212wei.github.io/creator-fee-calculator/">💳 MoR Fees</a>
+        <a href="https://wei1212wei.github.io/claude-hooks-builder/">🛡️ Claude Hooks</a>
+        <a href="https://wei1212wei.github.io/ai-skill-builder/">🧩 SKILL.md</a>
+        <a href="https://wei1212wei.github.io/env-secret-redactor/">🔐 Secret Redactor</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="badge">100% Browser-Local · Zero Server Uploads · 2026–2027 LLM API Economics</div>
+    <h1>AI SaaS Pricing, LLM Gross Margin &amp; Power-User Cap Calculator</h1>
+    <p class="sub">Stop guessing if your <code>$19/mo</code> AI plan loses money on heavy users. Model real <strong>Claude, GPT-4.1, Gemini 2.5 &amp; DeepSeek V3</strong> token COGS, prompt caching, and <strong>Stripe / Paddle / Polar / Gumroad</strong> fees — and compute exact fair-use caps, minimum pricing, break-even users, and max safe CAC.</p>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>1. Pricing, Model &amp; Token Usage</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="priceMonthly">Subscription Price ($/user/mo)</label>
+              <input type="number" id="priceMonthly" min="0" step="1" value="20" />
+            </div>
+            <div class="field">
+              <label for="targetMarginPct">Target Gross Margin (%)</label>
+              <input type="number" id="targetMarginPct" min="10" max="95" step="1" value="75" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="modelSelect">LLM API Model (2026–2027 Pricing)</label>
+            <select id="modelSelect"></select>
+          </div>
+
+          <div class="row3">
+            <div class="field">
+              <label for="inputPer1M">Input $/1M</label>
+              <input type="number" id="inputPer1M" min="0" step="0.01" value="3.00" />
+            </div>
+            <div class="field">
+              <label for="cachedInputPer1M">Cached $/1M</label>
+              <input type="number" id="cachedInputPer1M" min="0" step="0.01" value="0.30" />
+            </div>
+            <div class="field">
+              <label for="outputPer1M">Output $/1M</label>
+              <input type="number" id="outputPer1M" min="0" step="0.01" value="15.00" />
+            </div>
+          </div>
+
+          <div class="row3">
+            <div class="field">
+              <label for="avgCallsPerUser">Avg Calls / User / Mo</label>
+              <input type="number" id="avgCallsPerUser" min="0" step="10" value="180" />
+            </div>
+            <div class="field">
+              <label for="avgInputTokens">Avg Input Tokens</label>
+              <input type="number" id="avgInputTokens" min="0" step="500" value="6000" />
+            </div>
+            <div class="field">
+              <label for="avgOutputTokens">Avg Output Tokens</label>
+              <input type="number" id="avgOutputTokens" min="0" step="100" value="900" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cacheHitPct">
+              <span>Prompt Cache Hit Rate</span>
+              <strong id="cacheHitLabel" style="color:#5eead4;">60%</strong>
+            </label>
+            <input type="range" id="cacheHitPct" min="0" max="95" step="5" value="60" />
+          </div>
+
+          <div class="field">
+            <label for="powerUserMultiplier">
+              <span>Power-User Multiplier (Top 10% Heavy Usage)</span>
+              <strong id="powerMultLabel" style="color:#fbbf24;">5× avg calls</strong>
+            </label>
+            <input type="range" id="powerUserMultiplier" min="1" max="15" step="0.5" value="5" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Payment Fees, Scale &amp; Churn</h2>
+          <div class="field">
+            <label for="processorSelect">Payment Processor / MoR</label>
+            <select id="processorSelect"></select>
+          </div>
+          <div class="row3">
+            <div class="field">
+              <label for="activePaidUsers">Paid Users</label>
+              <input type="number" id="activePaidUsers" min="0" step="10" value="100" />
+            </div>
+            <div class="field">
+              <label for="fixedMonthlyCosts">Fixed Infra ($/mo)</label>
+              <input type="number" id="fixedMonthlyCosts" min="0" step="25" value="150" />
+            </div>
+            <div class="field">
+              <label for="monthlyChurnPct">Monthly Churn (%)</label>
+              <input type="number" id="monthlyChurnPct" min="0.5" max="50" step="0.5" value="5" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>Unit Economics &amp; Whale Protection Report</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Avg User Gross Margin</div>
+              <div class="kpi-val val-ok" id="kpiAvgMargin">--</div>
+              <div class="kpi-sub" id="kpiAvgProfit">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Power User Gross Margin</div>
+              <div class="kpi-val" id="kpiPowerMargin">--</div>
+              <div class="kpi-sub" id="kpiPowerProfit">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Recommended Fair-Use Cap</div>
+              <div class="kpi-val val-blue" id="kpiSafeCap">--</div>
+              <div class="kpi-sub" id="kpiBreakEvenCap">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Monthly Net Profit (After Infra)</div>
+              <div class="kpi-val" id="kpiNetProfit">--</div>
+              <div class="kpi-sub" id="kpiBreakEvenUsers">--</div>
+            </div>
+          </div>
+
+          <div id="whaleCallout" class="callout"></div>
+          <div id="priceCallout" class="callout warn"></div>
+
+          <table>
+            <tbody>
+              <tr><td>Cost per Single LLM Request</td><td class="num" id="tdCallCost">--</td></tr>
+              <tr><td>Avg User Monthly LLM API COGS</td><td class="num" id="tdAvgLlm">--</td></tr>
+              <tr><td>Payment / MoR Fee per User</td><td class="num" id="tdFee">--</td></tr>
+              <tr><td>Power User Monthly LLM API COGS</td><td class="num" id="tdPowerLlm">--</td></tr>
+              <tr><td>Total MRR / Total LLM Bill</td><td class="num" id="tdMrrLlm">--</td></tr>
+              <tr><td>Gross LTV / Max Safe CAC (3:1 Ratio)</td><td class="num" id="tdLtvCac">--</td></tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copyMemoBtn">📋 Copy Markdown Pricing Memo</button>
+            <a class="btn" href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 Count Prompt Tokens →</a>
+            <a class="btn" href="https://wei1212wei.github.io/creator-fee-calculator/">💳 Compare MoR Fees →</a>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Shipping a Zero-Backend AI Tool or Paid Chrome Extension?</h3>
+        <p>Keep fixed infra at <code>$0/mo</code>! Check out our <strong>Zero-Backend Indie Shipping Kit</strong> (17 verified MIT files: MV3 boilerplate, Gumroad license verifier, CWS preflight CLI &amp; offline HTML bundler — <strong>$6.75</strong> with <code>LAUNCH25</code>) or our <strong>$3.75 AI Coding Agent Playbook &amp; 50-Prompt Vault</strong>.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/zero-backend-kit/LAUNCH25" target="_blank" rel="noopener">Zero-Backend Kit ($6.75) →</a>
+        <a class="btn btn-primary" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">AI Coding Vault ($3.75) →</a>
+      </div>
+    </div>
+
+    <footer>
+      MIT Open Source · 100% Browser-Local (Zero Uploads) ·
+      <a href="https://wei1212wei.github.io/?lang=en">All 29 Free Tools</a> ·
+      <a href="https://github.com/wei1212wei/ai-saas-pricing-calc" target="_blank" rel="noopener">GitHub Source</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { LLM_MODELS, PAYMENT_PROCESSORS, SAAS_PRESETS, calculateAiSaasEconomics, buildPricingMemo } from './calc.js';
+
+    const $ = (id) => document.getElementById(id);
+    const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    let activePresetId = SAAS_PRESETS[0].id;
+    let lastReport = null;
+
+    // Populate selects
+    for (const m of LLM_MODELS) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.name} ($${m.inputPer1M} in / $${m.outputPer1M} out per 1M)`;
+      $('modelSelect').appendChild(opt);
+    }
+    for (const p of PAYMENT_PROCESSORS) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      $('processorSelect').appendChild(opt);
+    }
+
+    function applyModelPrices(modelId) {
+      const m = LLM_MODELS.find((x) => x.id === modelId);
+      if (!m) return;
+      $('inputPer1M').value = m.inputPer1M;
+      $('cachedInputPer1M').value = m.cachedInputPer1M;
+      $('outputPer1M').value = m.outputPer1M;
+    }
+
+    function renderPresets() {
+      const bar = $('presetBar');
+      bar.innerHTML = '';
+      for (const p of SAAS_PRESETS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (p.id === activePresetId ? ' active' : '');
+        btn.innerHTML = `<strong>${p.label}</strong><span>${p.avgCallsPerUser} calls/mo · ${p.powerUserMultiplier}× power users · ${p.cacheHitPct}% cache</span>`;
+        btn.addEventListener('click', () => {
+          activePresetId = p.id;
+          $('priceMonthly').value = p.priceMonthly;
+          $('modelSelect').value = p.modelId;
+          applyModelPrices(p.modelId);
+          $('avgCallsPerUser').value = p.avgCallsPerUser;
+          $('avgInputTokens').value = p.avgInputTokens;
+          $('avgOutputTokens').value = p.avgOutputTokens;
+          $('cacheHitPct').value = p.cacheHitPct;
+          $('powerUserMultiplier').value = p.powerUserMultiplier;
+          $('processorSelect').value = p.processorId;
+          $('fixedMonthlyCosts').value = p.fixedMonthlyCosts;
+          $('activePaidUsers').value = p.activePaidUsers;
+          $('monthlyChurnPct').value = p.monthlyChurnPct;
+          $('targetMarginPct').value = p.targetMarginPct;
+          renderPresets();
+          recalc();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function recalc() {
+      const cacheHit = Number($('cacheHitPct').value) || 0;
+      const mult = Number($('powerUserMultiplier').value) || 1;
+      $('cacheHitLabel').textContent = `${cacheHit}%`;
+      $('powerMultLabel').textContent = `${mult}× avg calls`;
+
+      const proc = PAYMENT_PROCESSORS.find((x) => x.id === $('processorSelect').value) || PAYMENT_PROCESSORS[0];
+      const res = calculateAiSaasEconomics({
+        priceMonthly: $('priceMonthly').value,
+        inputPer1M: $('inputPer1M').value,
+        cachedInputPer1M: $('cachedInputPer1M').value,
+        outputPer1M: $('outputPer1M').value,
+        avgCallsPerUser: $('avgCallsPerUser').value,
+        avgInputTokens: $('avgInputTokens').value,
+        avgOutputTokens: $('avgOutputTokens').value,
+        cacheHitPct: cacheHit,
+        powerUserMultiplier: mult,
+        processorPct: proc.pct,
+        processorFixed: proc.fixed,
+        fixedMonthlyCosts: $('fixedMonthlyCosts').value,
+        activePaidUsers: $('activePaidUsers').value,
+        monthlyChurnPct: $('monthlyChurnPct').value,
+        targetMarginPct: $('targetMarginPct').value,
+      });
+      lastReport = res;
+
+      const avgEl = $('kpiAvgMargin');
+      avgEl.textContent = `${res.avgGrossMarginPct.toFixed(1)}%`;
+      avgEl.className = 'kpi-val ' + (res.avgGrossMarginPct >= res.targetMarginPct ? 'val-ok' : res.avgGrossMarginPct >= 50 ? 'val-warn' : 'val-danger');
+      $('kpiAvgProfit').textContent = `${usd(res.avgGrossProfitPerUser)} gross profit / user / mo`;
+
+      const pwrEl = $('kpiPowerMargin');
+      pwrEl.textContent = `${res.powerGrossMarginPct.toFixed(1)}%`;
+      pwrEl.className = 'kpi-val ' + (res.powerUserUnderwater ? 'val-danger' : res.powerGrossMarginPct < 40 ? 'val-warn' : 'val-ok');
+      $('kpiPowerProfit').textContent = `${usd(res.powerGrossProfitPerUser)} / power user (${res.powerUserCalls.toLocaleString('en-US')} calls)`;
+
+      $('kpiSafeCap').textContent = Number.isFinite(res.safeCapAt30PctMargin)
+        ? `${res.safeCapAt30PctMargin.toLocaleString('en-US')} calls/mo`
+        : 'Unlimited';
+      $('kpiBreakEvenCap').textContent = Number.isFinite(res.breakEvenCallsPerUser)
+        ? `Hard break-even ceiling: ${res.breakEvenCallsPerUser.toLocaleString('en-US')} calls/mo`
+        : 'Zero per-call API cost';
+
+      const netEl = $('kpiNetProfit');
+      netEl.textContent = usd(res.monthlyNetProfit);
+      netEl.className = 'kpi-val ' + (res.monthlyNetProfit >= 0 ? 'val-ok' : 'val-danger');
+      $('kpiBreakEvenUsers').textContent = Number.isFinite(res.breakEvenUsers)
+        ? `Break-even: ${res.breakEvenUsers.toLocaleString('en-US')} paid users (MRR ${usd(res.mrr)})`
+        : 'Negative unit margin — raise price or lower COGS';
+
+      const whaleEl = $('whaleCallout');
+      if (res.powerUserUnderwater) {
+        whaleEl.className = 'callout danger';
+        whaleEl.innerHTML = `<strong>⚠️ Negative-Margin Power Users Detected:</strong> Heavy users running <strong>${res.powerUserCalls.toLocaleString('en-US')} calls/mo</strong> cost <strong>${usd(res.powerTotalVarCost)}</strong> against your <strong>$${res.price}/mo</strong> plan (losing <strong>${usd(Math.abs(res.powerGrossProfitPerUser))}/mo</strong> each). Cap this tier at <strong>${res.safeCapAt30PctMargin.toLocaleString('en-US')} calls/mo</strong> or route routine prompts to a mini/Flash model.`;
+      } else {
+        whaleEl.className = 'callout';
+        whaleEl.innerHTML = `<strong>✅ Power-User Safe:</strong> Even ${mult}× heavy users stay profitable at <strong>${usd(res.powerGrossProfitPerUser)}/mo</strong> (${res.powerGrossMarginPct.toFixed(1)}% gross margin).`;
+      }
+
+      const priceEl = $('priceCallout');
+      if (res.recommendedMinPrice && res.price < res.recommendedMinPrice) {
+        priceEl.className = 'callout warn';
+        priceEl.innerHTML = `<strong>💡 Pricing Guardrail:</strong> To hit your <strong>${res.targetMarginPct}%</strong> gross margin target on average users after payment fees, price this plan at <strong>$${res.recommendedMinPrice}/mo+</strong> (or increase prompt cache hit rate / switch to a lower-cost model).`;
+      } else {
+        priceEl.className = 'callout';
+        priceEl.innerHTML = `<strong>🎯 Target Margin Met:</strong> At <strong>$${res.price}/mo</strong>, your average user clears your <strong>${res.targetMarginPct}%</strong> target gross margin (min required price: <strong>$${res.recommendedMinPrice || res.price}/mo</strong>).`;
+      }
+
+      $('tdCallCost').textContent = `$${res.costPerCall.toFixed(5)}`;
+      $('tdAvgLlm').textContent = usd(res.avgLlmCostPerUser);
+      $('tdFee').textContent = usd(res.paymentFeePerUser);
+      $('tdPowerLlm').textContent = usd(res.powerLlmCostPerUser);
+      $('tdMrrLlm').textContent = `${usd(res.mrr)} / ${usd(res.totalLlmSpend)}`;
+      $('tdLtvCac').textContent = `${usd(res.ltvGrossProfit)} / ${usd(res.maxSafeCac)}`;
+    }
+
+    $('modelSelect').addEventListener('change', () => {
+      applyModelPrices($('modelSelect').value);
+      recalc();
+    });
+    for (const id of ['priceMonthly', 'targetMarginPct', 'inputPer1M', 'cachedInputPer1M', 'outputPer1M', 'avgCallsPerUser', 'avgInputTokens', 'avgOutputTokens', 'cacheHitPct', 'powerUserMultiplier', 'processorSelect', 'activePaidUsers', 'fixedMonthlyCosts', 'monthlyChurnPct']) {
+      $(id).addEventListener('input', recalc);
+      $(id).addEventListener('change', recalc);
+    }
+
+    $('copyMemoBtn').addEventListener('click', async () => {
+      if (!lastReport) return;
+      const m = LLM_MODELS.find((x) => x.id === $('modelSelect').value) || LLM_MODELS[0];
+      const p = PAYMENT_PROCESSORS.find((x) => x.id === $('processorSelect').value) || PAYMENT_PROCESSORS[0];
+      await navigator.clipboard.writeText(buildPricingMemo(lastReport, m.name, p.name));
+      $('toast').textContent = 'Copied Markdown pricing memo to clipboard!';
+      setTimeout(() => { $('toast').textContent = ''; }, 3000);
+    });
+
+    renderPresets();
+    applyModelPrices(SAAS_PRESETS[0].modelId);
+    recalc();
+  </script>
+</body>
+</html>
